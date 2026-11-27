@@ -93,4 +93,4 @@ div[data-testid="stVerticalBlock"]>div{scroll-margin-top:20px}
 
 /* KPI cards */
 .metric-card{
- position:relative;overflow:hidden;min-height:136px;padding:20px 21px;
+ position:relative;overflow:hidden;min-height:136px;padding:20px 21px;}
