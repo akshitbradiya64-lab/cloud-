@@ -277,5 +277,5 @@ if n:
     st.download_button("↓  Export filtered inventory (CSV)",filtered.to_csv(index=False).encode("utf-8"),"nexus_cloud_monitoring_report.csv","text/csv")
 
 st.divider()
-st.markdown("<div style='text-align:center;padding:15px 0 5px'><div class='eyebrow'>NEXUS CLOUD INTELLIGENCE</div><div style='color:#dbeafe;font-weight:800;margin-top:8px'>Designed & developed by Akshit Bradiya</div><div style='font:10px DM Mono;color:#71829e;margin-top:6px'>CLOUD RESOURCE MONITORING · DEMO BUILD · AWS CONNECTION NOT CONFIGURED</div></div>",unsafe_allow_html=True)
+st.markdown("""<div style="text-align:center;padding:15px 0 5px"><div class='eyebrow'>NEXUS CLOUD INTELLIGENCE</div><div style='color:#dbeafe;font-weight:800;margin-top:6px'>Cloud Resource Monitoring &amp; Cost Analytics Dashboard</div></div>""", unsafe_allow_html=True)
 """, unsafe_allow_html=True)
