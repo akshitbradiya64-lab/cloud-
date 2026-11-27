@@ -278,4 +278,4 @@ if n:
 
 st.divider()
 st.markdown("""<div style="text-align:center;padding:15px 0 5px"><div class='eyebrow'>NEXUS CLOUD INTELLIGENCE</div><div style='color:#dbeafe;font-weight:800;margin-top:6px'>Cloud Resource Monitoring &amp; Cost Analytics Dashboard</div></div>""", unsafe_allow_html=True)
-""", unsafe_allow_html=True)
+
