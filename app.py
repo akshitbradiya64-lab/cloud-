@@ -1,4 +1,68 @@
+import random
+from datetime import datetime
 
+import pandas as pd
+import plotly.express as px
+import plotly.graph_objects as go
+import streamlit as st
+from streamlit_autorefresh import st_autorefresh
+
+st.set_page_config(page_title="NEXUS | Cloud Intelligence", page_icon="☁️", layout="wide", initial_sidebar_state="expanded")
+
+# ---------- ADVANCED MOTION / VISUAL SYSTEM ----------
+st.markdown(r"""
+<style>
+@import url('https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&display=swap');
+:root{--bg:#070b16;--panel:rgba(15,23,42,.70);--line:rgba(148,163,184,.15);--muted:#91a0ba;--cyan:#5ee7f7;--violet:#a78bfa;--green:#48e0ad;}
+html,body,[class*="css"]{font-family:'Manrope',sans-serif}
+.stApp{background:#070b16;color:#eef5ff;overflow-x:hidden}
+.stApp:before{content:"";position:fixed;inset:-25%;z-index:0;pointer-events:none;background:radial-gradient(ellipse at 14% 20%,rgba(0,204,255,.15),transparent 27%),radial-gradient(ellipse at 82% 18%,rgba(139,92,246,.17),transparent 29%),radial-gradient(ellipse at 55% 85%,rgba(16,185,129,.08),transparent 30%);filter:blur(18px);animation:aurora 18s ease-in-out infinite alternate}
+.stApp:after{content:"";position:fixed;inset:0;z-index:0;pointer-events:none;opacity:.17;background-image:linear-gradient(rgba(148,163,184,.08) 1px,transparent 1px),linear-gradient(90deg,rgba(148,163,184,.08) 1px,transparent 1px);background-size:58px 58px;mask-image:linear-gradient(to bottom,black,transparent 85%)}
+@keyframes aurora{0%{transform:translate3d(-2%,0,0) rotate(0deg) scale(1)}100%{transform:translate3d(3%,2%,0) rotate(7deg) scale(1.12)}}
+@keyframes rise{from{opacity:0;transform:translateY(22px)}to{opacity:1;transform:translateY(0)}}
+@keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-10px)}}
+@keyframes pulse{0%,100%{box-shadow:0 0 0 0 rgba(72,224,173,.35)}50%{box-shadow:0 0 0 7px rgba(72,224,173,0)}}
+@keyframes shine{0%{background-position:0% 50%}100%{background-position:200% 50%}}
+.block-container{position:relative;z-index:1;padding-top:1.6rem;padding-bottom:3rem;max-width:1500px}
+[data-testid="stSidebar"]{background:linear-gradient(180deg,rgba(12,20,39,.98),rgba(7,12,25,.98));border-right:1px solid var(--line)}
+[data-testid="stSidebar"] *{color:#dce8fb}
+#MainMenu,footer{visibility:hidden}
+h1,h2,h3{color:#f3f7ff!important;letter-spacing:-.04em}
+p, label, .stCaption{color:var(--muted)}
+.hero{position:relative;overflow:hidden;padding:34px 36px 30px;border:1px solid rgba(148,163,184,.2);border-radius:26px;background:linear-gradient(115deg,rgba(15,32,57,.88),rgba(30,22,61,.72) 58%,rgba(10,40,49,.72));box-shadow:0 25px 80px rgba(0,0,0,.30),inset 0 1px 0 rgba(255,255,255,.08);animation:rise .85s cubic-bezier(.2,.8,.2,1) both}
+.hero:before{content:"";position:absolute;width:360px;height:360px;right:-90px;top:-190px;border-radius:50%;background:radial-gradient(circle,rgba(94,231,247,.25),rgba(167,139,250,.10) 45%,transparent 70%);filter:blur(7px);animation:float 8s ease-in-out infinite}
+.hero:after{content:"";position:absolute;inset:0;background:linear-gradient(105deg,transparent 30%,rgba(255,255,255,.055) 48%,transparent 65%);background-size:220% 100%;animation:shine 9s linear infinite;pointer-events:none}
+.eyebrow{font:500 10px 'DM Mono',monospace;letter-spacing:.22em;color:#72e7f4;text-transform:uppercase}
+.hero h1{font-size:clamp(30px,4vw,48px);line-height:1.1;margin:12px 0 10px;background:linear-gradient(90deg,#fff,#7ceafa,#b8a3ff,#fff);background-size:220% auto;-webkit-background-clip:text;background-clip:text;color:transparent!important;animation:shine 8s linear infinite}
+.hero p{max-width:690px;margin:0;color:#aabbd3;font-size:14px}
+.hero-meta{display:flex;gap:10px;flex-wrap:wrap;margin-top:22px}.meta-chip{font:11px 'DM Mono',monospace;color:#b8c9df;padding:7px 11px;border:1px solid rgba(148,163,184,.2);border-radius:30px;background:rgba(7,15,30,.42)}
+.section-head{display:flex;align-items:center;gap:10px;margin:30px 0 14px;font-size:17px;font-weight:800;color:#eaf3ff}.section-head:before{content:"";width:4px;height:19px;border-radius:8px;background:linear-gradient(#5ee7f7,#a78bfa);box-shadow:0 0 14px #5ee7f7}
+.metric-card{position:relative;overflow:hidden;min-height:142px;padding:19px 20px;border-radius:19px;border:1px solid rgba(148,163,184,.17);background:linear-gradient(145deg,rgba(20,32,56,.88),rgba(11,18,34,.72));box-shadow:0 14px 38px rgba(0,0,0,.20);transition:transform .35s cubic-bezier(.2,.8,.2,1),border-color .35s,box-shadow .35s;animation:rise .65s both}
+.metric-card:before{content:"";position:absolute;inset:0;background:radial-gradient(circle at 100% 0%,rgba(94,231,247,.12),transparent 42%);opacity:.8}
+.metric-card:hover{transform:translateY(-7px) scale(1.015);border-color:rgba(94,231,247,.48);box-shadow:0 22px 48px rgba(0,0,0,.32),0 0 28px rgba(34,211,238,.09)}
+.metric-top{display:flex;justify-content:space-between;align-items:center;color:#9bacc5;font-size:11px;font-weight:800;letter-spacing:.12em}.metric-icon{font-size:20px;filter:drop-shadow(0 0 10px rgba(94,231,247,.5))}.metric-value{font-size:31px;font-weight:800;letter-spacing:-.05em;color:#f6fbff;margin-top:15px}.metric-foot{font:10px 'DM Mono',monospace;color:#7f91ad;margin-top:4px}
+.panel{border:1px solid rgba(148,163,184,.16);border-radius:20px;padding:18px 19px;background:linear-gradient(145deg,rgba(16,27,48,.78),rgba(9,16,31,.78));box-shadow:0 14px 38px rgba(0,0,0,.18);transition:border-color .3s,transform .3s}.panel:hover{border-color:rgba(167,139,250,.32);transform:translateY(-2px)}
+.server-card{border:1px solid rgba(148,163,184,.16);border-radius:17px;padding:16px;background:rgba(13,23,42,.75);transition:all .3s ease;animation:rise .6s both}.server-card:hover{transform:translateY(-5px);border-color:rgba(94,231,247,.4);box-shadow:0 15px 35px rgba(0,0,0,.25)}
+.server-name{font-weight:800;color:#eaf4ff;font-size:14px}.server-sub{font:10px 'DM Mono',monospace;color:#7f91ad;margin-top:4px}.server-stat{font-size:22px;font-weight:800;color:#f1f7ff;margin-top:12px}.server-label{font-size:10px;color:#8294b0;letter-spacing:.1em}
+.status-dot{display:inline-block;width:7px;height:7px;border-radius:50%;margin-right:6px;background:#48e0ad;animation:pulse 2s infinite}.status-dot.warn{background:#fbbf24;animation:none}.status-dot.bad{background:#fb7185;animation:pulse 1.5s infinite}
+.stButton>button,.stDownloadButton>button{border-radius:11px;border:1px solid rgba(94,231,247,.28);background:linear-gradient(100deg,#087e9b,#5550b8);color:white;font-weight:800;transition:all .25s;box-shadow:0 8px 20px rgba(8,126,155,.12)}
+.stButton>button:hover,.stDownloadButton>button:hover{transform:translateY(-2px);border-color:#72e7f4;box-shadow:0 10px 28px rgba(34,211,238,.22)}
+[data-testid="stMetric"]{background:rgba(13,23,42,.65);padding:14px 16px;border-radius:14px;border:1px solid var(--line)}
+[data-testid="stDataFrame"]{border:1px solid var(--line);border-radius:14px;overflow:hidden}
+[data-testid="stPlotlyChart"]{border:1px solid rgba(148,163,184,.12);border-radius:16px;background:rgba(10,18,34,.36);padding:5px}
+hr{border-color:rgba(148,163,184,.13)}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+</style>
+""", unsafe_allow_html=True)
+
+SERVERS = [
+    {"Server":"EC2-Web-01","Region":"us-east-1","Type":"t3.medium","Storage (GB)":120,"Monthly Cost ($)":35},
+    {"Server":"EC2-DB-01","Region":"us-east-1","Type":"t3.large","Storage (GB)":250,"Monthly Cost ($)":65},
+    {"Server":"EC2-App-01","Region":"ap-south-1","Type":"t3.medium","Storage (GB)":180,"Monthly Cost ($)":40},
+    {"Server":"EC2-Backup-01","Region":"ap-south-1","Type":"t3.small","Storage (GB)":100,"Monthly Cost ($)":20},
+    {"Server":"EC2-Analytics-01","Region":"eu-west-1","Type":"m5.large","Storage (GB)":300,"Monthly Cost ($)":85},
+    {"Server":"EC2-Production-01","Region":"eu-west-1","Type":"m5.xlarge","Storage (GB)":500,"Monthly Cost ($)":130},
+]
 
 def generate_readings():
     rows=[]
