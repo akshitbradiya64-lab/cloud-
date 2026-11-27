@@ -1,4 +1,4 @@
-]
+
 
 def generate_readings():
     rows=[]
