@@ -5,6 +5,7 @@ import pandas as pd
 import plotly.express as px
 import plotly.graph_objects as go
 import streamlit as st
+import streamlit.components.v1 as components
 from streamlit_autorefresh import st_autorefresh
 
 st.set_page_config(page_title="NEXUS | Cloud Intelligence", page_icon="☁️", layout="wide", initial_sidebar_state="expanded")
@@ -238,6 +239,43 @@ st.markdown(f"""
  </div>
 </div>
 """,unsafe_allow_html=True)
+
+# ---------- JAVASCRIPT-POWERED NETWORK MOTION ----------
+# This is a self-contained canvas component. Streamlit isolates component HTML
+# in an iframe, so the animation stays safe and does not interfere with widgets.
+network_animation = r"""
+<div class="flow-wrap">
+  <div class="flow-head"><span class="live-dot"></span> NEXUS NETWORK ACTIVITY <span class="flow-note">SIMULATED DATA FLOW</span></div>
+  <canvas id="nexus-flow" aria-label="Animated simulated cloud network"></canvas>
+</div>
+<style>
+  *{box-sizing:border-box} body{margin:0;background:transparent;font-family:Arial,sans-serif;overflow:hidden}
+  .flow-wrap{height:112px;padding:10px 14px;border:1px solid rgba(117,217,232,.16);border-radius:16px;background:linear-gradient(110deg,rgba(17,31,51,.68),rgba(24,29,53,.58));overflow:hidden}
+  .flow-head{height:19px;color:#a9c6d9;font:700 9px Arial,sans-serif;letter-spacing:2px;display:flex;align-items:center;gap:8px}
+  .live-dot{width:6px;height:6px;border-radius:50%;background:#70e0c0;box-shadow:0 0 10px #70e0c0}
+  .flow-note{margin-left:auto;color:#778da9;font-weight:500;letter-spacing:1px}
+  canvas{display:block;width:100%;height:72px}
+</style>
+<script>
+(()=>{
+ const canvas=document.getElementById('nexus-flow'); if(!canvas) return;
+ const ctx=canvas.getContext('2d'); let w=0,h=0,raf=0;
+ const reduced=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+ const nodes=[.08,.25,.43,.62,.82,.96].map((x,i)=>({x,y:.25+(i%3)*.23,phase:i*.9}));
+ const packets=Array.from({length:10},(_,i)=>({edge:i%5,t:(i/10),speed:.0018+(i%3)*.00045}));
+ function resize(){const dpr=Math.min(window.devicePixelRatio||1,2);w=canvas.clientWidth;h=canvas.clientHeight;canvas.width=w*dpr;canvas.height=h*dpr;ctx.setTransform(dpr,0,0,dpr,0,0)}
+ function draw(time){ctx.clearRect(0,0,w,h);const pts=nodes.map(n=>({x:n.x*w,y:(n.y+Math.sin(time*.0007+n.phase)*.035)*h}));
+  ctx.lineWidth=1; for(let i=0;i<pts.length-1;i++){const a=pts[i],b=pts[i+1];ctx.strokeStyle='rgba(117,217,232,.22)';ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);ctx.stroke()}
+  pts.forEach((p,i)=>{const pulse=.55+.45*Math.sin(time*.002+i);ctx.beginPath();ctx.arc(p.x,p.y,3+pulse*1.5,0,Math.PI*2);ctx.fillStyle='rgba(117,217,232,.9)';ctx.shadowBlur=12;ctx.shadowColor='#75d9e8';ctx.fill();ctx.shadowBlur=0;});
+  packets.forEach(p=>{p.t+=p.speed;if(p.t>1)p.t=0;const a=pts[p.edge],b=pts[p.edge+1],x=a.x+(b.x-a.x)*p.t,y=a.y+(b.y-a.y)*p.t;ctx.beginPath();ctx.arc(x,y,2.1,0,Math.PI*2);ctx.fillStyle='#e4fbff';ctx.shadowBlur=10;ctx.shadowColor='#75d9e8';ctx.fill();ctx.shadowBlur=0;});
+  if(!reduced)raf=requestAnimationFrame(draw);
+ }
+ resize();window.addEventListener('resize',resize);if(reduced)draw(0);else raf=requestAnimationFrame(draw);
+ window.addEventListener('pagehide',()=>cancelAnimationFrame(raf));
+})();
+</script>
+"""
+components.html(network_animation, height=124, scrolling=False)
 
 # ---------- KPIs ----------
 st.markdown("<div class='section-head'>Infrastructure overview</div>",unsafe_allow_html=True)
