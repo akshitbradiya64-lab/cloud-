@@ -263,6 +263,102 @@ filtered=raw[raw.Region.isin(selected_regions)].copy()
 if search: filtered=filtered[filtered.Server.str.contains(search,case=False,na=False)]
 history=pd.DataFrame(st.session_state.history)
 
+# ---------- ALERT CENTER / NOTIFICATIONS ----------
+
+for key, default in [
+    ("show_alert_center", False),
+    ("reviewed_alerts", set())
+]:
+    if key not in st.session_state:
+        st.session_state[key] = default
+
+alerts = build_alerts(filtered)
+
+alert_keys = {
+    f"{a['Server']}|{a['Metric']}|{a['Severity']}|{a['Message']}"
+    for a in alerts
+}
+
+unread_alerts = len(alert_keys - st.session_state.reviewed_alerts)
+
+critical_count = sum(
+    1 for a in alerts if a["Severity"] == "Critical"
+)
+warning_count = sum(
+    1 for a in alerts if a["Severity"] == "Warning"
+)
+
+bell_col, info_col = st.columns([1, 5])
+
+with bell_col:
+    if st.button(
+        f"🔔 Notifications ({unread_alerts})",
+        key="nexus_notification_button",
+        use_container_width=True
+    ):
+        st.session_state.show_alert_center = (
+            not st.session_state.show_alert_center
+        )
+
+with info_col:
+    st.markdown(
+        "<div style='padding:9px 4px;color:#98a8c1;"
+        "font-size:12px;'>Infrastructure notifications · "
+        "Simulated monitoring</div>",
+        unsafe_allow_html=True
+    )
+
+if st.session_state.show_alert_center:
+
+    st.markdown(
+        "<div class='section-head'>Alert Center</div>",
+        unsafe_allow_html=True
+    )
+
+    count1, count2, count3 = st.columns(3)
+
+    count1.metric("Critical alerts", critical_count)
+    count2.metric("Warnings", warning_count)
+    count3.metric("Total active alerts", len(alerts))
+
+    st.markdown("<div class='panel'>", unsafe_allow_html=True)
+
+    if alerts:
+        for index, alert in enumerate(alerts):
+
+            severity = alert["Severity"]
+
+            if severity == "Critical":
+                st.error(
+                    f"CRITICAL · {alert['Server']} · "
+                    f"{alert['Metric']}\n\n{alert['Message']}"
+                )
+
+            elif severity == "Warning":
+                st.warning(
+                    f"WARNING · {alert['Server']} · "
+                    f"{alert['Metric']}\n\n{alert['Message']}"
+                )
+
+            else:
+                st.info(
+                    f"INFO · {alert['Server']} · "
+                    f"{alert['Message']}"
+                )
+
+        if st.button(
+            "✓  Mark all as read",
+            key="nexus_mark_all_read",
+            use_container_width=False
+        ):
+            st.session_state.reviewed_alerts.update(alert_keys)
+            st.rerun()
+
+    else:
+        st.success("All systems are currently within alert thresholds.")
+
+    st.markdown("</div>", unsafe_allow_html=True)
+
 # ---------- HERO ----------
 st.markdown(f"""
 <div class="hero">
