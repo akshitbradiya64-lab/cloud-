@@ -188,6 +188,42 @@ def generate_readings():
         status="Healthy" if health>=75 else "Warning" if health>=50 else "Critical"
         rows.append({**server,"CPU Usage (%)":cpu,"Memory Usage (%)":memory,"Health Score":health,"Status":status})
     return pd.DataFrame(rows)
+ 
+def build_alerts(data):
+    alerts = []
+
+    for _, server in data.iterrows():
+        name = server["Server"]
+        cpu = server["CPU Usage (%)"]
+        memory = server["Memory Usage (%)"]
+        health = server["Health Score"]
+
+        if health < 50:
+            alerts.append({
+                "Server": name,
+                "Severity": "Critical",
+                "Metric": "Health Score",
+                "Message": f"Critical server health detected. Score: {health:.1f}",
+            })
+
+        if cpu >= 80:
+            alerts.append({
+                "Server": name,
+                "Severity": "Critical" if cpu >= 90 else "Warning",
+                "Metric": "CPU",
+                "Message": f"CPU utilization is {cpu:.1f}%.",
+            })
+
+        if memory >= 85:
+            alerts.append({
+                "Server": name,
+                "Severity": "Critical" if memory >= 95 else "Warning",
+                "Metric": "Memory",
+                "Message": f"Memory utilization is {memory:.1f}%.",
+            })
+
+    return alerts
+
 
 def record_snapshot():
     st.session_state.cloud_data=generate_readings()
