@@ -277,6 +277,47 @@ network_animation = r"""
 """
 components.html(network_animation, height=124, scrolling=False)
 
+# ---------- QUICK ACCESS LINKS ----------
+st.markdown(
+    "<div class='section-head'>Quick Access</div>",
+    unsafe_allow_html=True
+)
+
+st.markdown("""
+<div class="panel" style="margin-bottom:16px;">
+    <div style="font-size:13px;font-weight:800;color:#eaf2fc;">
+        External Resources
+    </div>
+    <div style="font-size:11px;color:#91a2bb;margin-top:5px;">
+        Quickly access your cloud management tools and project repository.
+    </div>
+</div>
+""", unsafe_allow_html=True)
+
+link1, link2, link3 = st.columns(3, gap="medium")
+
+with link1:
+    st.link_button(
+        "☁️  AWS Management Console",
+        "https://console.aws.amazon.com/",
+        use_container_width=True
+    )
+
+with link2:
+    st.link_button(
+        "📚  AWS Documentation",
+        "https://docs.aws.amazon.com/",
+        use_container_width=True
+    )
+
+with link3:
+    st.link_button(
+        "💻  NEXUS GitHub Repository",
+        "https://github.com/akshitbradiya64-lab/cloud-",
+        use_container_width=True
+    )
+
+
 # ---------- KPIs ----------
 st.markdown("<div class='section-head'>Infrastructure overview</div>",unsafe_allow_html=True)
 n=len(filtered); cpu=filtered["CPU Usage (%)"].mean() if n else 0; mem=filtered["Memory Usage (%)"].mean() if n else 0
