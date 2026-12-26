@@ -227,6 +227,7 @@ def build_alerts(data):
 
 def record_snapshot():
     st.session_state.cloud_data=generate_readings()
+     st.session_state.alerts = build_alerts(st.session_state.cloud_data)
     now=datetime.now(); st.session_state.last_updated=now; st.session_state.refresh_count+=1
     for _,r in st.session_state.cloud_data.iterrows():
         st.session_state.history.append({"Timestamp":now,"Server":r.Server,"CPU Usage (%)":r["CPU Usage (%)"],"Memory Usage (%)":r["Memory Usage (%)"],"Health Score":r["Health Score"]})
