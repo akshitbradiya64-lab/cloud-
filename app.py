@@ -168,6 +168,20 @@ hr{border-color:rgba(177,193,220,.12)}
 @media(max-width:900px){.hero{padding:28px 24px}.metric-value{font-size:26px}.block-container{padding-top:1.2rem}.network-art{opacity:.25;right:0;transform:scale(.8);transform-origin:top right}}
 @media(max-width:620px){.network-art{display:none}.hero{padding:25px 20px}}
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+/* NEXUS - Enterprise Header Styling */
+
+header[data-testid="stHeader"] {
+    background: #0b1020 !important;
+    border-bottom: 1px solid rgba(117, 217, 232, 0.12) !important;
+}
+
+.stAppHeader {
+    background: #0b1020 !important;
+}
+
+div[data-testid="stToolbar"] {
+    background: transparent !important;
+}
 </style>
 """, unsafe_allow_html=True)
 
