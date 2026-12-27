@@ -171,8 +171,7 @@ hr{border-color:rgba(177,193,220,.12)}
 /* NEXUS - Enterprise Header Styling */
 
 header[data-testid="stHeader"] {
-    background: #0b1020 !important;
-    border-bottom: 1px solid rgba(117, 217, 232, 0.12) !important;
+    display: none !important;
 }
 
 .stAppHeader {
