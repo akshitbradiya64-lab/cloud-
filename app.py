@@ -179,9 +179,17 @@ header[data-testid="stHeader"] {
     background: #0b1020 !important;
 }
 
+
+/* Hide Streamlit toolbar controls */
+
 div[data-testid="stToolbar"] {
-    background: transparent !important;
+    display: none !important;
 }
+
+div[data-testid="stHeaderActionElements"] {
+    display: none !important;
+}
+
 </style>
 """, unsafe_allow_html=True)
 
