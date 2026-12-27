@@ -342,7 +342,7 @@ if st.session_state.show_alert_center:
     count2.metric("Warnings", warning_count)
     count3.metric("Total active alerts", len(alerts))
 
-    st.markdown("<div class='panel'>", unsafe_allow_html=True)
+   
 
     if alerts:
         for index, alert in enumerate(alerts):
@@ -378,7 +378,7 @@ if st.session_state.show_alert_center:
     else:
         st.success("All systems are currently within alert thresholds.")
 
-    st.markdown("</div>", unsafe_allow_html=True)
+    
 
 # ---------- HERO ----------
 st.markdown(f"""
